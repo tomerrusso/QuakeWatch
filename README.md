@@ -47,3 +47,4 @@ Open: http://localhost:5002
 docker pull tomerusso/quakewatch:1.0
 docker run -p 5002:5000 tomerusso/quakewatch:1.0
 `````
+
