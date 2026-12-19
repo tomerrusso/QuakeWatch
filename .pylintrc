@@ -1,0 +1,11 @@
+[MESSAGES CONTROL]
+disable=missing-module-docstring,
+        missing-class-docstring,
+        missing-function-docstring,
+        line-too-long,
+        wrong-import-order,
+        import-outside-toplevel,
+        logging-fstring-interpolation,
+        too-many-locals,
+        redefined-outer-name,
+        wrong-import-position

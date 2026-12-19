@@ -55,7 +55,7 @@ class EarthquakeDashboard:
             'starttime': start_time
         }
         usgs_url = "https://earthquake.usgs.gov/fdsnws/event/1/query"
-        response = requests.get(usgs_url, params=params)
+        response = requests.get(usgs_url, params=params, timeout=10)
         if response.status_code == 200:
             data = response.json()
             processed_events = []
@@ -80,9 +80,9 @@ class EarthquakeDashboard:
                 'events': processed_events
             }
             return jsonify(result), 200
-        else:
-            current_app.logger.error("Error fetching data from USGS API")
-            return jsonify(error="Error fetching data from USGS API"), response.status_code
+
+        current_app.logger.error("Error fetching data from USGS API")
+        return jsonify(error="Error fetching data from USGS API"), response.status_code
 
     @staticmethod
     @dashboard_blueprint.route('/graph-earthquakes.png')
