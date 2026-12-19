@@ -1,7 +1,10 @@
 .git
+.github
 __pycache__
 *.pyc
+*.tgz
 logs
 k8s
 quakewatch-chart
-*.tgz
+argocd
+README.md
