@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: quakewatch-healthcheck
+spec:
+  schedule: "*/1 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 30
+      ttlSecondsAfterFinished: 300
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: healthcheck
+              image: curlimages/curl:8.10.1
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  cpu: 50m
+                  memory: 32Mi
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  echo "Checking QuakeWatch service..."
+                  if curl -sf --max-time 5 http://quakewatch-service:5000/ > /dev/null; then
+                    echo "Service is UP"
+                  else
+                    echo "Service is DOWN"
+                    exit 1
+                  fi

@@ -1,0 +1,7 @@
+.git
+__pycache__
+*.pyc
+logs
+k8s
+quakewatch-chart
+*.tgz
