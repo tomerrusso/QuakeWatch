@@ -1,0 +1,57 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-presync-check
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 60
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: check-image
+          image: {{ .Values.cronjob.image }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              URL="https://hub.docker.com/v2/repositories/{{ .Values.image.repository }}/tags/{{ .Values.image.tag }}"
+              echo "PreSync: checking $URL"
+              CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$URL")
+              if [ "$CODE" = "200" ]; then
+                echo "Image tag {{ .Values.image.tag }} exists. Proceeding."
+              else
+                echo "Image tag {{ .Values.image.tag }} NOT found (HTTP $CODE). Aborting sync."
+                exit 1
+              fi
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-postsync-smoke
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 90
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: smoke-test
+          image: {{ .Values.cronjob.image }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              BASE="http://{{ .Release.Name }}-service:{{ .Values.service.port }}"
+              for path in /health /ping; do
+                curl -sf --max-time 5 "$BASE$path" > /dev/null \
+                  && echo "PASS $path" \
+                  || { echo "FAIL $path"; exit 1; }
+              done
+              echo "Smoke test passed"
